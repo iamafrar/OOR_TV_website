@@ -1,0 +1,51 @@
+# ─────────────────────────────────────────────────────────────
+# Run Oor TV + MySQL with Docker (on a server, or locally if you have Docker):
+#
+#   cp .env.example .env        # set NEXT_PUBLIC_SERVER_URL and MYSQL_* passwords below
+#   docker compose up -d --build
+#   open http://localhost:3000/admin   → create the first admin
+#
+# Data lives in the named volumes `mysql_data` (database) and `uploads` (images).
+# ─────────────────────────────────────────────────────────────
+name: oortv
+
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    command: ['--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci']
+    environment:
+      MYSQL_DATABASE: oortv
+      MYSQL_USER: oortv
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change-me-db-password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change-me-root-password}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', '127.0.0.1', '-uroot', '-p${MYSQL_ROOT_PASSWORD:-change-me-root-password}']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL:-http://localhost:3000}
+        S3_PUBLIC_URL: ${S3_PUBLIC_URL:-}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: mysql://oortv:${MYSQL_PASSWORD:-change-me-db-password}@db:3306/oortv
+      UPLOAD_DIR: /app/uploads
+    ports:
+      - '3000:3000'
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
+  uploads:
