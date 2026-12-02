@@ -1,5 +1,3 @@
-import Link from 'next/link'
-
 import { formatFullDate } from '@/lib/format'
 import { links } from '@/lib/links'
 import type { SocialLink } from '@/lib/social'
