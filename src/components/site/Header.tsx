@@ -1,13 +1,15 @@
 import Link from 'next/link'
 
-import { formatFullDate, toISO } from '@/lib/format'
+import { formatFullDate } from '@/lib/format'
 import { links } from '@/lib/links'
 import type { SocialLink } from '@/lib/social'
 import { ui } from '@/lib/ui'
-import { LiveDot, SearchIcon } from '../icons'
+import { LiveDot } from '../icons'
 import { Container } from './Container'
+import { LiveClock } from './LiveClock'
 import { Logo } from './Logo'
 import { MobileMenu, type MenuLink } from './MobileMenu'
+import { SearchToggle } from './SearchToggle'
 import { SocialLinks } from './SocialLinks'
 
 type Props = {
@@ -37,9 +39,10 @@ export function Header({ siteName, logoUrl, liveUrl, categories, pages, socialLi
       {/* Utility bar */}
       <div className="bg-navy text-white">
         <Container className="flex h-9 items-center justify-between gap-4 text-xs">
-          <time dateTime={toISO(now)} className="text-white/85">
-            {formatFullDate(now)}
-          </time>
+          <LiveClock
+            initialDate={formatFullDate(now)}
+            initialShortDate={new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Colombo', weekday: 'short', day: 'numeric', month: 'short' }).format(now)}
+          />
           <SocialLinks
             links={socialLinks}
             size={14}
@@ -66,13 +69,7 @@ export function Header({ siteName, logoUrl, liveUrl, categories, pages, socialLi
                 <span>{ui.live}</span>
               </a>
             )}
-            <Link
-              href={links.search()}
-              aria-label={ui.search}
-              className="inline-flex size-11 items-center justify-center rounded-full text-navy hover:bg-mist"
-            >
-              <SearchIcon size={22} />
-            </Link>
+            <SearchToggle />
             <MobileMenu nav={nav} secondary={secondary} socialLinks={socialLinks} />
           </div>
         </Container>

@@ -16,9 +16,12 @@ export const ui = {
   sections: 'Sections',
   search: 'Search',
   searchPlaceholder: 'Search news…',
+  closeSearch: 'Close search',
   skipToContent: 'Skip to main content',
   mainNavigation: 'Main navigation',
   live: 'Live',
+  sriLankaTime: 'Sri Lanka time (UTC+05:30)',
+  sriLankaTimeShort: 'Sri Lanka',
   watchLive: 'Watch live',
 
   // breaking ticker
